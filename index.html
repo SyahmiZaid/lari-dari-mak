@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#2a1b3d" />
+  <title>Lari Dari Mak!</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Kau buat salah. Mak dah nampak. Selipar dah di tangan. LARI!" />
+  <meta property="og:title" content="Lari Dari Mak! 🩴" />
+  <meta property="og:description" content="Berapa jauh kau boleh lari sebelum kena selipar?" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩴</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/progress.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Permainan Lari Dari Mak"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" hidden>
+    <div class="hud-left">
+      <div id="dist">0m</div>
+      <div id="kuih">🍰 0</div>
+    </div>
+    <div class="hud-mid">
+      <div class="gap-label"><span>👩‍🦱 Mak</span><span id="gapText">Jauh lagi</span></div>
+      <div class="gap-bar"><i id="gapFill"></i></div>
+      <div id="route"></div>
+      <div id="streak"></div>
+    </div>
+    <div class="hud-right">
+      <span id="shieldIcon" title="Alasan sedia" hidden>💬</span>
+      <button id="pauseBtn" aria-label="Rehat">⏸</button>
+      <button class="muteBtn" aria-label="Bunyi">🔊</button>
+    </div>
+  </div>
+
+  <!-- Start -->
+  <section id="startScreen" class="screen">
+    <div class="card">
+      <div class="topline"><button id="who" data-panel="profile"></button><span class="wallet"></span></div>
+      <h1>Lari Dari <span>Mak!</span></h1>
+      <canvas id="chasePreview" width="660" height="190" aria-hidden="true"></canvas>
+      <p id="challenge" hidden></p>
+      <p class="crime">Kesalahan kau hari ini:<br /><b id="crimeText">…</b></p>
+      <button id="startBtn" class="big">LARI! 🏃💨</button>
+      <p class="controls" id="controlsText"></p>
+      <details class="guide">
+        <summary>Cara main</summary>
+        <p>Lompat halangan di jalan dan tunduk di bawah jemuran. Ikut amaran bila Mak baling selipar. Setiap 500m, elak tiga balingan berturut-turut!</p>
+        <p>Elak lima halangan berturut-turut untuk naikkan gandaan mata. Elak saat akhir untuk dapat dua kuih tambahan.</p>
+        <p>Teh ais beri kuasa selama 3 saat. Alasan lindungi kau sekali. Simpan 20 kuih untuk satu peluang kedua.</p>
+      </details>
+      <nav class="menu">
+        <button data-panel="shop">🛍️ Kedai</button>
+        <button data-panel="missions">🎯 Misi</button>
+        <button data-panel="profile">📊 Profil</button>
+        <button class="boardBtn" hidden>🏆 Juara</button>
+      </nav>
+      <p class="best">Rekod kau: <b id="bestStart">0m</b></p>
+      <button class="link" id="installBtn" hidden>Pasang permainan</button>
+      <p id="installHelp" hidden></p>
+      <button class="muteBtn small" aria-label="Bunyi">🔊</button>
+    </div>
+  </section>
+
+  <section id="panelScreen" class="screen" hidden>
+    <div class="card">
+      <h2 id="panelTitle"></h2>
+      <div class="wallet"></div>
+      <div id="panelBody"></div>
+      <button id="panelBack" class="big">Kembali</button>
+    </div>
+  </section>
+
+  <section id="reviveScreen" class="screen" hidden>
+    <div class="card">
+      <h2>Peluang kedua?</h2>
+      <p id="reviveInfo"></p>
+      <button id="reviveBtn" class="big"></button>
+      <button id="giveUp" class="link">Tamatkan larian</button>
+    </div>
+  </section>
+
+  <!-- Paused -->
+  <section id="pauseScreen" class="screen" hidden>
+    <div class="card">
+      <h2>Rehat kejap…</h2>
+      <p>Mak pun tengah tarik nafas.</p>
+      <button id="resumeBtn" class="big">Sambung Lari</button>
+    </div>
+  </section>
+
+  <!-- Game over -->
+  <section id="overScreen" class="screen" hidden>
+    <div class="card">
+      <h2 class="caught">KENA TANGKAP! 🩴</h2>
+      <p id="punishText" class="punish"></p>
+      <div class="stats">
+        <div><small>Jarak</small><b id="finalDist">0m</b></div>
+        <div><small>Kuih</small><b id="finalKuih">0</b></div>
+        <div><small>Rekod</small><b id="finalBest">0m</b></div>
+      </div>
+      <p id="newBest" class="new-best" hidden>🎉 REKOD BARU!</p>
+      <p id="result"></p>
+      <form id="scoreForm" class="score-form" hidden>
+        <input id="playerName" maxlength="16" placeholder="Nama kau" autocomplete="nickname" enterkeyhint="send" aria-label="Nama untuk papan juara" />
+        <button id="submitBtn" type="submit">Hantar 🏆</button>
+      </form>
+      <p id="submitMsg" class="submit-msg" role="status" hidden></p>
+      <button id="againBtn" class="big">Lari Lagi 🏃</button>
+      <button id="shareBtn" class="share">Cabar kawan ↗</button>
+      <nav class="menu">
+        <button id="cardBtn">🖼️ Kad skor</button>
+        <button class="boardBtn" hidden>🏆 Juara</button>
+        <button data-panel="shop">🛍️ Kedai</button>
+        <button id="homeBtn">🏠 Menu</button>
+      </nav>
+      <p id="cardMsg" role="status" hidden></p>
+    </div>
+  </section>
+
+  <!-- Leaderboard -->
+  <section id="boardScreen" class="screen" hidden>
+    <div class="card">
+      <h2>🏆 Papan Juara</h2>
+      <div class="tabs" id="periods">
+        <button data-period="today">Hari ini</button>
+        <button data-period="week">Minggu ini</button>
+        <button data-period="all" class="chosen">Semua</button>
+      </div>
+      <p class="board-sub">10 jarak terjauh · Satu rekod terbaik setiap nama</p>
+      <ol id="boardList" class="board"></ol>
+      <p id="boardMsg" class="board-msg" role="status" hidden></p>
+      <button id="boardBack" class="big">Kembali</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
