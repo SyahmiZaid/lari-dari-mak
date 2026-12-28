@@ -6,9 +6,13 @@
 
 A Malaysian endless runner for phones and desktops, built with JavaScript and HTML Canvas.
 
-[Quick start](#quick-start) · [Controls](#controls) · [The chase](#the-chase) · [Leaderboard](#leaderboard) · [Development](#development)
+### [▶ Play Lari Dari Mak!](https://lari-dari-mak.vercel.app/)
 
-<img src="docs/pasar-malam.png" alt="Mak throws a slipper as the runner jumps over a burger stall at a Malaysian night market." width="100%">
+[Controls](#controls) · [The chase](#the-chase) · [Leaderboard](#leaderboard) · [Run locally](#run-locally) · [Development](#development)
+
+<a href="https://lari-dari-mak.vercel.app/">
+  <img src="docs/pasar-malam.png" alt="Play Lari Dari Mak! Mak throws a slipper as the runner jumps over a burger stall at a Malaysian night market." width="100%">
+</a>
 
 </div>
 
@@ -16,19 +20,9 @@ You’ve just changed the Wi-Fi password, or maybe you finished the last of the 
 
 **Make it to 1,000 metres and Mak gets a motorcycle.**
 
-## Quick start
-
-With a recent version of Node.js installed, run these commands in a terminal.
-
-```sh
-git clone https://github.com/SyahmiZaid/lari-dari-mak.git
-cd lari-dari-mak
-node serve.mjs
-```
-
-Open [127.0.0.1:3000](http://127.0.0.1:3000/) and press **LARI!** The game runs without a build step or package installation. Use the server because the browser loads JavaScript modules over HTTP.
-
 ## Controls
+
+Open [lari-dari-mak.vercel.app](https://lari-dari-mak.vercel.app/) and press **LARI!** You can play immediately in your browser.
 
 | Action | Touch | Keyboard |
 |---|---|---|
@@ -93,9 +87,19 @@ To run without a leaderboard, leave both configuration values empty.
 
 ## Install and play offline
 
-Serve the project root on an HTTPS static host such as Vercel or GitHub Pages. The game needs no build command. Use the hosted URL for friend challenges. The included preview server listens only on your computer.
+Visit the [live game on Vercel](https://lari-dari-mak.vercel.app/) on your phone. Choose **Pasang permainan** when available. In Safari, use **Share → Add to Home Screen**. After the game files are cached, you can play offline and keep earning local rewards. Viewing the leaderboard and submitting scores require a connection.
 
-Open the game online once and choose **Pasang permainan** when available. In Safari, use **Share → Add to Home Screen**. After the game files are cached, you can play offline and keep earning local rewards. Viewing the leaderboard and submitting scores require a connection.
+## Run locally
+
+With a recent version of Node.js installed, run these commands in a terminal.
+
+```sh
+git clone https://github.com/SyahmiZaid/lari-dari-mak.git
+cd lari-dari-mak
+node serve.mjs
+```
+
+Open [127.0.0.1:3000](http://127.0.0.1:3000/) and press **LARI!** The game runs without a build step or package installation. The preview server listens only on your computer. Use the [live game](https://lari-dari-mak.vercel.app/) when sharing challenges with friends.
 
 ## Development
 
