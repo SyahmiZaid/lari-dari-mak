@@ -1,4 +1,4 @@
-const version = 'ldm-v2-1';
+const version = 'ldm-v2-2';
 const files = [
   './',
   'index.html',

@@ -2,7 +2,7 @@ import { S } from '../state.js';
 import { ctx as c, W, groundY as base } from '../viewport.js';
 import { hash } from '../utils.js';
 import { FONT } from '../config.js';
-import { circle, line, shade } from './helpers.js';
+import { circle, ellipse, line, shade } from './helpers.js';
 
 function block(x, y, w, h, color) {
   c.fillStyle = color;
@@ -22,32 +22,102 @@ function windows(x, y, cols, rows, i) {
       block(x + j * 16, y + r * 20, 10, 13, hash(i * 7 + r * 13 + j) > 0.55 ? '#ffdf93' : '#343760');
     }
 }
-export function citySkyline() {
-  const tw = 78,
-    off = S.scroll * 0.12;
-  for (let i = Math.floor(off / tw) - 1; i < Math.floor((W + off) / tw) + 1; i++) {
-    const x = i * tw - off,
-      rows = 5 + Math.floor(hash(i + 6) * 7),
-      top = base - 48 - rows * 20;
-    block(x, top, tw - 4, base - top, '#2e315c');
-    windows(x + 8, top + 6, 4, rows, i);
-  }
-  const x = W * 0.58 + Math.sin((S.scroll - 37500) * 0.00045) * W * 0.21 - 42;
-  const top = Math.max(48, base - 320);
-  for (const dx of [0, 79]) {
-    const cx = x + dx;
-    block(cx - 1, top - 34, 2, 40, '#c1e7ff');
-    circle(cx, top - 34, 2.5, '#ff3958');
-    for (let j = 0; j * 7 + top < base; j++) {
-      const width = Math.min(27, 5 + Math.floor(j / 3) * 5);
-      block(cx - width, top + j * 7, width * 2, 7, '#7295bb');
-      block(cx - width - 2, top + j * 7, width * 2 + 4, 2, '#c4e3f2');
-      block(cx - 4, top + j * 7, 8, 6, '#496b9d');
+// Local landmark coordinates place the tip at y=0 and street level at y=300.
+function twinTowers() {
+  for (const x of [-37, 37]) {
+    block(x - 1, 0, 2, 36, '#a3bad2');
+    circle(x, 0, 2, '#ff9696');
+    for (let y = 28; y < 300; y += 10) {
+      const r = Math.min(26, 5 + 5 * Math.floor((y - 28) / 20));
+      block(x - r, y, 2 * r, 10, '#6380a6');
+      block(x - r, y, r, 10, '#7796ba');
+      block(x - r - 1, y, 2 * r + 2, 2, '#a0b6ca');
     }
   }
-  block(x + 24, top + 113, 32, 9, '#c6eaff');
+  block(-13, 133, 26, 7, '#acc2d7');
+  c.strokeStyle = '#8ca8c7';
+  c.lineWidth = 2;
+  line(-12, 156, 0, 139);
+  line(12, 156, 0, 139);
+}
+
+function menaraKL() {
+  block(-2, 0, 4, 90, '#aeb2cf');
+  for (let y = 6; y < 55; y += 14) block(-2, y, 4, 7, '#c97689');
+  block(-7, 80, 14, 220, '#858fb6');
+  block(-7, 80, 5, 220, '#afb4ce');
+  ellipse(0, 88, 26, 21, '#8b94bb');
+  ellipse(0, 81, 32, 13, '#beb7cb');
+  ellipse(0, 78, 31, 10, '#575888');
+  ellipse(0, 74, 30, 7, '#d2b398');
+  circle(0, 0, 2, '#ff9696');
+}
+
+function merdeka118() {
+  function facet(color, ...points) {
+    c.beginPath();
+    for (const [x, y] of points) c.lineTo(x, y);
+    c.fillStyle = color;
+    c.fill();
+  }
+  facet('#93b6d1', [18, 0], [18, 105], [7, 83]);
+  facet('#55749e', [-36, 300], [-25, 107], [18, 61], [35, 300]);
+  facet('#79a3bd', [-25, 107], [18, 61], [-8, 172]);
+  facet('#638eb2', [-8, 172], [25, 163], [18, 61]);
+  facet('#47709a', [-8, 172], [35, 300], [25, 163]);
+  facet('#7092ad', [-8, 172], [-36, 300], [5, 300]);
+}
+
+const landmarks = [twinTowers, menaraKL, merdeka118];
+export function citySkyline() {
+  // One continuous pan. Each landmark clears the viewport in 180 metres.
+  const metres = S.dist - 1500;
+  const span = W + 160;
+  const off = metres * span / 180;
+  const scale = Math.min(1.2, (base - 48) / 300);
+  for (let i = Math.floor(off / 112); i * 112 < off + W; i++) {
+    const x = i * 112 - off;
+    const h = (56 + hash(i) * 72) * scale;
+    const w = 52 + hash(i + 7) * 46;
+    block(x, base - h, w, h, '#393961');
+    for (let j = 0; j < 6; j++) {
+      if (hash(i * 6 + j) > 0.5)
+        block(x + 10 + (j % 2) * 18, base - h + 9 + Math.floor(j / 2) * 12, 9, 4, '#82718a');
+    }
+  }
+  const index = Math.floor(metres / 210);
+  const x = W + 80 - (metres % 210) * span / 180;
+  if (!landmarks[index] || x < -80) return;
+  c.save();
+  c.translate(x, base - 300 * scale);
+  c.scale(scale, scale);
+  landmarks[index]();
+  c.restore();
+}
+
+function cityStreet() {
+  const off = S.scroll * 0.32;
+  const y = base - 20;
+  block(0, y, W, 20, '#313253');
+  for (let i = Math.floor(off / 460); i * 460 < off + W; i++) {
+    const x = i * 460 - off + 80;
+    if (i % 3 === 0) {
+      block(x, y - 60, 90, 60, '#41496c');
+      block(x + 5, y - 54, 80, 48, '#515d7b');
+      block(x - 6, y - 64, 102, 6, '#757697');
+      block(x + 10, y - 58, 70, 3, '#b59c90');
+      block(x + 14, y - 16, 62, 5, '#303451');
+      for (const dx of [18, 68]) block(x + dx, y - 11, 4, 11, '#303451');
+    } else {
+      block(x - 4, y - 50, 8, 50, '#393152');
+      circle(x, y - 65, 26, '#305060');
+      circle(x - 18, y - 52, 19, '#305060');
+      circle(x + 15, y - 53, 21, '#294458');
+    }
+  }
 }
 export function district(ph) {
+  if (S.zone === 4) return cityStreet();
   const tw = S.zone === 1 ? 154 : 128,
     off = S.scroll * 0.52;
   const shift = Math.floor(off / tw);
@@ -90,9 +160,9 @@ export function district(ph) {
         circle(xx, yy + 4, 4, '#fff6bb');
       }
     } else {
-      const rows = S.zone === 3 ? 3 + n : 2;
+      const rows = 3 + n;
       const top = y - 76 - rows * 20;
-      block(x, top, tw - 4, y - top, S.zone === 3 ? ['#925d79', '#806389', '#a36c5d', '#647096'][n] : '#34335e');
+      block(x, top, tw - 4, y - top, ['#925d79', '#806389', '#a36c5d', '#647096'][n]);
       block(x - 1, top - 5, tw, 6, '#dbb295');
       windows(x + 9, top + 5, 7, rows, i);
       sign(

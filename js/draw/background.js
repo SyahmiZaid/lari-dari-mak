@@ -182,7 +182,8 @@ function drawFence(ph) {
 }
 
 function drawLamps(ph) {
-  const tw = 560, off = S.scroll, first = Math.floor(off / tw) - 1;
+  const city = S.zone === 4;
+  const tw = city ? 920 : 560, off = city ? S.scroll * 0.32 : S.scroll, first = Math.floor(off / tw) - 1;
   const night = clamp((ph - 0.5) / 0.35, 0, 1);
   for (let i = first; i < first + W / tw + 3; i++) {
     const x = i * tw - off + 300;
@@ -190,7 +191,7 @@ function drawLamps(ph) {
     ctx.fillRect(x, groundY - 160, 5, 160);
     ctx.fillRect(x - 2, groundY - 162, 30, 5);
     if (night > 0) {
-      ctx.globalAlpha = 0.35 * night;
+      ctx.globalAlpha = (city ? 0.14 : 0.35) * night;
       circle(x + 26, groundY - 150, 34, '#ffe9a8');
       ctx.globalAlpha = 1;
     }
@@ -220,7 +221,7 @@ function drawGround(ph) {
 /** Draws the whole background, back to front. */
 export function drawBackground(ph) {
   drawSky(ph);
-  drawHills(ph);
+  if (S.zone!==4) drawHills(ph);
   if (S.zone<3) drawTrees(ph);
   if (S.zone===4) citySkyline();
   if (S.zone===0) drawHouses(ph);
@@ -231,7 +232,7 @@ export function drawBackground(ph) {
   if (S.zone>0) {
     ctx.fillStyle=shade('#786d78',ph);
     ctx.fillRect(0,groundY,W,H-groundY);
-    ctx.fillStyle='#efe1b4';
+    ctx.fillStyle=S.zone===4?'#a29bae':'#efe1b4';
     for(let x=-(S.scroll%76);x<W;x+=76) ctx.fillRect(x,groundY+11,39,3);
   }
   if (H-groundY>135) {
@@ -240,6 +241,14 @@ export function drawBackground(ph) {
     fade.addColorStop(1,'#21143999');
     ctx.fillStyle=fade;
     ctx.fillRect(0,groundY+35,W,H-groundY-35);
+    // Keep the near kerb steady in KL on tall phone screens.
+    if (S.zone===4) {
+      ctx.fillStyle='#615875';
+      ctx.fillRect(0,H-67,W,10);
+      ctx.fillStyle=shade('#6b5971',ph);
+      ctx.fillRect(0,H-57,W,57);
+      return;
+    }
     // Along the near edge, leaves or the kerb race past the camera.
     const off = S.scroll*1.12;
     for(let i=Math.floor(off/66)-1;i<(off+W)/66+1;i++) {
